@@ -37,6 +37,12 @@ struct KMeansResult
     bool converged = false;
 };
 
+void initCentroids(const std::vector<unsigned char> &pixels,
+                   int pixelCount,
+                   int channels,
+                   int k,
+                   std::vector<double> &centroids);
+
 double wcssRange(const std::vector<unsigned char> &pixels,
                  const std::vector<double> &centroids,
                  int k,

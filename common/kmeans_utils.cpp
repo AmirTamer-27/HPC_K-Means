@@ -120,6 +120,26 @@ void createSegmentedPixels(const std::vector<unsigned char> &pixels,
         }
     }
 }
+void initCentroids(const std::vector<unsigned char> &pixels,
+                   int pixelCount,
+                   int channels,
+                   int k,
+                   std::vector<double> &centroids)
+{
+    centroids.resize(k * channels);
+
+    for (int cluster = 0; cluster < k; ++cluster)
+    {
+        long long pixel = static_cast<long long>(cluster) * pixelCount / k;
+
+        for (int channel = 0; channel < channels; ++channel)
+        {
+            centroids[cluster * channels + channel] =
+                pixels[pixel * channels + channel];
+        }
+    }
+}
+
 double wcssRange(const std::vector<unsigned char> &pixels,
                  const std::vector<double> &centroids,
                  int k,

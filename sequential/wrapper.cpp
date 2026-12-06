@@ -10,17 +10,8 @@ KMeansResult runKMeans(const std::vector<unsigned char> &pixels,
     const int maxIterations = 100;
     const double toleranceSquared = 0.01 * 0.01;
 
-    std::vector<double> centroids(k * channels);
-    for (int cluster = 0; cluster < k; ++cluster)
-    {
-        long long pixel = static_cast<long long>(cluster) * pixelCount / k;
-
-        for (int channel = 0; channel < channels; ++channel)
-        {
-            centroids[cluster * channels + channel] =
-                pixels[pixel * channels + channel];
-        }
-    }
+    std::vector<double> centroids;
+    initCentroids(pixels, pixelCount, channels, k, centroids);
 
     std::vector<long long> sums(k * channels);
     std::vector<long long> counts(k);
