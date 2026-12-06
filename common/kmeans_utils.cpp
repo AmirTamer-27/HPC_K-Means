@@ -3,8 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
-int closestCentroid(const unsigned char* pixel,
-                    const std::vector<double>& centroids,
+int closestCentroid(const unsigned char *pixel,
+                    const std::vector<double> &centroids,
                     int k,
                     int channels)
 {
@@ -32,20 +32,20 @@ int closestCentroid(const unsigned char* pixel,
     return closest;
 }
 
-void assignPixels(const std::vector<unsigned char>& pixels,
+void assignPixels(const std::vector<unsigned char> &pixels,
                   int pixelCount,
                   int channels,
-                  const std::vector<double>& centroids,
+                  const std::vector<double> &centroids,
                   int k,
-                  std::vector<long long>& sums,
-                  std::vector<long long>& counts)
+                  std::vector<long long> &sums,
+                  std::vector<long long> &counts)
 {
     std::fill(sums.begin(), sums.end(), 0);
     std::fill(counts.begin(), counts.end(), 0);
 
     for (int pixel = 0; pixel < pixelCount; ++pixel)
     {
-        const unsigned char* values = &pixels[pixel * channels];
+        const unsigned char *values = &pixels[pixel * channels];
         int cluster = closestCentroid(values, centroids, k, channels);
 
         ++counts[cluster];
@@ -57,11 +57,11 @@ void assignPixels(const std::vector<unsigned char>& pixels,
     }
 }
 
-double updateCentroids(const std::vector<long long>& sums,
-                       const std::vector<long long>& counts,
+double updateCentroids(const std::vector<long long> &sums,
+                       const std::vector<long long> &counts,
                        int k,
                        int channels,
-                       std::vector<double>& centroids)
+                       std::vector<double> &centroids)
 {
     std::vector<double> newCentroids = centroids;
     double largestMovement = 0.0;
@@ -96,18 +96,18 @@ double updateCentroids(const std::vector<long long>& sums,
     return largestMovement;
 }
 
-void createSegmentedPixels(const std::vector<unsigned char>& pixels,
+void createSegmentedPixels(const std::vector<unsigned char> &pixels,
                            int pixelCount,
                            int channels,
-                           const std::vector<double>& centroids,
+                           const std::vector<double> &centroids,
                            int k,
-                           std::vector<unsigned char>& output)
+                           std::vector<unsigned char> &output)
 {
     output.resize(pixels.size());
 
     for (int pixel = 0; pixel < pixelCount; ++pixel)
     {
-        const unsigned char* values = &pixels[pixel * channels];
+        const unsigned char *values = &pixels[pixel * channels];
         int cluster = closestCentroid(values, centroids, k, channels);
 
         for (int channel = 0; channel < channels; ++channel)
@@ -119,4 +119,38 @@ void createSegmentedPixels(const std::vector<unsigned char>& pixels,
                 static_cast<unsigned char>(value);
         }
     }
+}
+double wcssRange(const unsigned char *pixels,
+                 const int *labels,
+                 const double *centers,
+                 int dims,
+                 int begin,
+                 int end)
+{
+    double sum = 0.0;
+    for (int i = begin; i < end; i++)
+    {
+        int c = labels[i];
+        for (int d = 0; d < dims; d++)
+        {
+            double diff = pixels[i * dims + d] - centers[c * dims + d];
+            sum += diff * diff;
+        }
+    }
+    return sum;
+}
+
+int countDistinctGray(const unsigned char *pixels, int count)
+{
+    bool seen[256] = {false};
+    int distinct = 0;
+    for (int i = 0; i < count; i++)
+    {
+        if (!seen[pixels[i]])
+        {
+            seen[pixels[i]] = true;
+            distinct++;
+        }
+    }
+    return distinct;
 }
