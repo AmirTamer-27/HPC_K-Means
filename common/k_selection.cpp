@@ -45,6 +45,7 @@ SelectionResult KSelector::select(const KMeansFn &runKMeans, int maxUsefulK) con
         kMax = 1;
 
     SelectionResult out;
+    std::vector<std::vector<double>> allCenters;
     for (int k = 1; k <= kMax; k++)
     {
         double start = nowMs();
@@ -57,10 +58,12 @@ SelectionResult KSelector::select(const KMeansFn &runKMeans, int maxUsefulK) con
         out.ks.push_back(k);
         out.wcss.push_back(result.wcss);
         out.candidateMs.push_back(elapsed);
+        allCenters.push_back(result.centers);
     }
 
     ElbowDecision decision = findElbow(out.ks, out.wcss, config_.fallbackK);
     out.selectedK = decision.k;
+    out.centers = allCenters[decision.k - 1];
     out.reason = decision.reason;
     out.gaps = decision.gaps;
     return out;

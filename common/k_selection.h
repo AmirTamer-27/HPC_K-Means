@@ -31,6 +31,7 @@ struct SelectionResult
 {
     int selectedK = 1;
     ElbowReason reason = ElbowReason::NoElbow;
+    std::vector<double> centers;
     std::vector<int> ks;
     std::vector<double> wcss;
     std::vector<double> gaps;

@@ -120,20 +120,22 @@ void createSegmentedPixels(const std::vector<unsigned char> &pixels,
         }
     }
 }
-double wcssRange(const unsigned char *pixels,
-                 const int *labels,
-                 const double *centers,
-                 int dims,
+double wcssRange(const std::vector<unsigned char> &pixels,
+                 const std::vector<double> &centroids,
+                 int k,
+                 int channels,
                  int begin,
                  int end)
 {
     double sum = 0.0;
-    for (int i = begin; i < end; i++)
+    for (int pixel = begin; pixel < end; ++pixel)
     {
-        int c = labels[i];
-        for (int d = 0; d < dims; d++)
+        const unsigned char *values = &pixels[pixel * channels];
+        int cluster = closestCentroid(values, centroids, k, channels);
+
+        for (int channel = 0; channel < channels; ++channel)
         {
-            double diff = pixels[i * dims + d] - centers[c * dims + d];
+            double diff = values[channel] - centroids[cluster * channels + channel];
             sum += diff * diff;
         }
     }

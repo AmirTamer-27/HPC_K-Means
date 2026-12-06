@@ -32,16 +32,15 @@ struct KMeansResult
     int k = 0;
     int dims = 1;
     std::vector<double> centers;
-    std::vector<int> labels;
     double wcss = -1.0;
     int iterations = 0;
     bool converged = false;
 };
 
-double wcssRange(const unsigned char *pixels,
-                 const int *labels,
-                 const double *centers,
-                 int dims,
+double wcssRange(const std::vector<unsigned char> &pixels,
+                 const std::vector<double> &centroids,
+                 int k,
+                 int channels,
                  int begin,
                  int end);
 
