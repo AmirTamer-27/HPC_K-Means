@@ -1,0 +1,122 @@
+#include "kmeans_utils.h"
+
+#include <algorithm>
+#include <cmath>
+
+int closestCentroid(const unsigned char* pixel,
+                    const std::vector<double>& centroids,
+                    int k,
+                    int channels)
+{
+    int closest = 0;
+    double bestDistance = 0.0;
+
+    for (int cluster = 0; cluster < k; ++cluster)
+    {
+        double distance = 0.0;
+
+        for (int channel = 0; channel < channels; ++channel)
+        {
+            double difference =
+                pixel[channel] - centroids[cluster * channels + channel];
+            distance += difference * difference;
+        }
+
+        if (cluster == 0 || distance < bestDistance)
+        {
+            bestDistance = distance;
+            closest = cluster;
+        }
+    }
+
+    return closest;
+}
+
+void assignPixels(const std::vector<unsigned char>& pixels,
+                  int pixelCount,
+                  int channels,
+                  const std::vector<double>& centroids,
+                  int k,
+                  std::vector<long long>& sums,
+                  std::vector<long long>& counts)
+{
+    std::fill(sums.begin(), sums.end(), 0);
+    std::fill(counts.begin(), counts.end(), 0);
+
+    for (int pixel = 0; pixel < pixelCount; ++pixel)
+    {
+        const unsigned char* values = &pixels[pixel * channels];
+        int cluster = closestCentroid(values, centroids, k, channels);
+
+        ++counts[cluster];
+
+        for (int channel = 0; channel < channels; ++channel)
+        {
+            sums[cluster * channels + channel] += values[channel];
+        }
+    }
+}
+
+double updateCentroids(const std::vector<long long>& sums,
+                       const std::vector<long long>& counts,
+                       int k,
+                       int channels,
+                       std::vector<double>& centroids)
+{
+    std::vector<double> newCentroids = centroids;
+    double largestMovement = 0.0;
+
+    for (int cluster = 0; cluster < k; ++cluster)
+    {
+        if (counts[cluster] == 0)
+        {
+            continue;
+        }
+
+        double movement = 0.0;
+
+        for (int channel = 0; channel < channels; ++channel)
+        {
+            int index = cluster * channels + channel;
+            double value = static_cast<double>(sums[index]) /
+                           static_cast<double>(counts[cluster]);
+            double difference = value - centroids[index];
+
+            newCentroids[index] = value;
+            movement += difference * difference;
+        }
+
+        if (movement > largestMovement)
+        {
+            largestMovement = movement;
+        }
+    }
+
+    centroids.swap(newCentroids);
+    return largestMovement;
+}
+
+void createSegmentedPixels(const std::vector<unsigned char>& pixels,
+                           int pixelCount,
+                           int channels,
+                           const std::vector<double>& centroids,
+                           int k,
+                           std::vector<unsigned char>& output)
+{
+    output.resize(pixels.size());
+
+    for (int pixel = 0; pixel < pixelCount; ++pixel)
+    {
+        const unsigned char* values = &pixels[pixel * channels];
+        int cluster = closestCentroid(values, centroids, k, channels);
+
+        for (int channel = 0; channel < channels; ++channel)
+        {
+            long long value = static_cast<long long>(std::llround(
+                centroids[cluster * channels + channel]));
+            value = std::max(0LL, std::min(255LL, value));
+            output[pixel * channels + channel] =
+                static_cast<unsigned char>(value);
+        }
+    }
+}

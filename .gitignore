@@ -1,0 +1,13 @@
+.vs/
+Debug/
+Release/
+*.vcxproj.user
+*.user
+*.suo
+*.pdb
+*.obj
+*.ilk
+*.exe
+/rgb_*.png
+/gray_*.png
+/uniform.png
