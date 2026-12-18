@@ -37,6 +37,12 @@ struct KMeansResult
     bool converged = false;
 };
 
+// Shared sequential K-Means loop used by the sequential backend.
+KMeansResult runKMeans(const std::vector<unsigned char> &pixels,
+                       int pixelCount,
+                       int channels,
+                       int k);
+
 void initCentroids(const std::vector<unsigned char> &pixels,
                    int pixelCount,
                    int channels,

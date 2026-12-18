@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "k_selection.h"
 #include "kmeans_utils.h"
 
 #define STB_IMAGE_IMPLEMENTATION
@@ -13,6 +14,101 @@
 
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
+
+KMeansResult runMpiKMeans(
+    const std::vector<unsigned char> &image,
+    const std::vector<unsigned char> &localPixels,
+    int totalPixels,
+    int localPixelsCount,
+    int channels,
+    int k,
+    int rank)
+{
+    std::vector<double> centroids(k * channels);
+
+    if (rank == 0)
+    {
+        initCentroids(image, totalPixels, channels, k, centroids);
+    }
+
+    // Every process starts this candidate with the same centroids.
+    MPI_Bcast(centroids.data(), k * channels, MPI_DOUBLE, 0, MPI_COMM_WORLD);
+
+    std::vector<long long> localSums(k * channels);
+    std::vector<long long> globalSums(k * channels);
+    std::vector<long long> localCounts(k);
+    std::vector<long long> globalCounts(k);
+
+    const int maxIterations = 100;
+    const double toleranceSquared = 0.01 * 0.01;
+    int iterations = 0;
+    bool converged = false;
+
+    for (int iteration = 0; iteration < maxIterations; ++iteration)
+    {
+        assignPixels(
+            localPixels,
+            localPixelsCount,
+            channels,
+            centroids,
+            k,
+            localSums,
+            localCounts);
+
+        // Combine the local sums and counts for this candidate K.
+        MPI_Allreduce(
+            localSums.data(),
+            globalSums.data(),
+            k * channels,
+            MPI_LONG_LONG_INT,
+            MPI_SUM,
+            MPI_COMM_WORLD);
+
+        MPI_Allreduce(
+            localCounts.data(),
+            globalCounts.data(),
+            k,
+            MPI_LONG_LONG_INT,
+            MPI_SUM,
+            MPI_COMM_WORLD);
+
+        double largestMovement = updateCentroids(
+            globalSums,
+            globalCounts,
+            k,
+            channels,
+            centroids);
+
+        iterations = iteration + 1;
+
+        if (largestMovement <= toleranceSquared)
+        {
+            converged = true;
+            break;
+        }
+    }
+
+    double localWcss =
+        wcssRange(localPixels, centroids, k, channels, 0, localPixelsCount);
+    double globalWcss = 0.0;
+
+    MPI_Allreduce(
+        &localWcss,
+        &globalWcss,
+        1,
+        MPI_DOUBLE,
+        MPI_SUM,
+        MPI_COMM_WORLD);
+
+    KMeansResult result;
+    result.k = k;
+    result.dims = channels;
+    result.centers = centroids;
+    result.wcss = globalWcss;
+    result.iterations = iterations;
+    result.converged = converged;
+    return result;
+}
 
 int main(int argc, char* argv[])
 {
@@ -28,14 +124,18 @@ int main(int argc, char* argv[])
     int height = 0;
     int channels = 0;
     int k = 0;
+    int autoK = 0;
     std::string outputPath;
     std::vector<unsigned char> image;
 
     if (rank == 0)
     {
-        if (argc != 5)
+        if (argc != 4 && argc != 5)
         {
-            std::cerr << "Usage: kmeans_mpi.exe input output K rgb|grayscale\n";
+            std::cerr << "Usage: kmeans_mpi.exe input output "
+                         "rgb|grayscale\n"
+                      << "   or: kmeans_mpi.exe input output K|auto "
+                         "rgb|grayscale\n";
             ok = 0;
         }
         else
@@ -43,21 +143,29 @@ int main(int argc, char* argv[])
             std::string inputPath = argv[1];
             outputPath = argv[2];
 
-            try
+            std::string kText = argc == 4 ? "auto" : argv[3];
+            if (kText == "auto")
             {
-                std::size_t end = 0;
-                k = std::stoi(argv[3], &end);
-                if (end != std::string(argv[3]).size() || k <= 0)
+                autoK = 1;
+            }
+            else
+            {
+                try
+                {
+                    std::size_t end = 0;
+                    k = std::stoi(kText, &end);
+                    if (end != kText.size() || k <= 0)
+                    {
+                        ok = 0;
+                    }
+                }
+                catch (const std::exception&)
                 {
                     ok = 0;
                 }
             }
-            catch (const std::exception&)
-            {
-                ok = 0;
-            }
 
-            std::string mode = argv[4];
+            std::string mode = argc == 4 ? argv[3] : argv[4];
             if (mode == "rgb")
             {
                 channels = 3;
@@ -99,7 +207,7 @@ int main(int argc, char* argv[])
 
                     if (width <= 0 || height <= 0 ||
                         pixelCount > INT_MAX || valueCount > INT_MAX ||
-                        k > INT_MAX / channels)
+                        (!autoK && k > INT_MAX / channels))
                     {
                         std::cerr << "The image or K is too large.\n";
                         ok = 0;
@@ -125,6 +233,7 @@ int main(int argc, char* argv[])
     MPI_Bcast(&width, 1, MPI_INT, 0, MPI_COMM_WORLD);
     MPI_Bcast(&height, 1, MPI_INT, 0, MPI_COMM_WORLD);
     MPI_Bcast(&channels, 1, MPI_INT, 0, MPI_COMM_WORLD);
+    MPI_Bcast(&autoK, 1, MPI_INT, 0, MPI_COMM_WORLD);
     MPI_Bcast(&k, 1, MPI_INT, 0, MPI_COMM_WORLD);
 
     int totalPixels = width * height;
@@ -151,24 +260,6 @@ int main(int argc, char* argv[])
     int localValuesCount = valueCounts[rank];
     std::vector<unsigned char> localPixels(localValuesCount);
 
-    std::vector<double> centroids(k * channels);
-    if (rank == 0)
-    {
-        for (int cluster = 0; cluster < k; ++cluster)
-        {
-            long long pixel =
-                static_cast<long long>(cluster) * totalPixels / k;
-
-            for (int channel = 0; channel < channels; ++channel)
-            {
-                centroids[cluster * channels + channel] =
-                    image[pixel * channels + channel];
-            }
-        }
-    }
-
-    MPI_Bcast(centroids.data(), k * channels, MPI_DOUBLE, 0, MPI_COMM_WORLD);
-
     MPI_Barrier(MPI_COMM_WORLD);
     double startTime = MPI_Wtime();
 
@@ -183,57 +274,56 @@ int main(int argc, char* argv[])
         0,
         MPI_COMM_WORLD);
 
-    const int maxIterations = 100;
-    const double toleranceSquared = 0.01 * 0.01;
-    std::vector<long long> localSums(k * channels);
-    std::vector<long long> globalSums(k * channels);
-    std::vector<long long> localCounts(k);
-    std::vector<long long> globalCounts(k);
-
-    int iterations = 0;
-    bool converged = false;
-
-    for (int iteration = 0; iteration < maxIterations; ++iteration)
+    int maxUsefulK = 0;
+    if (rank == 0)
     {
-        assignPixels(
+        maxUsefulK = channels == 1
+                         ? countDistinctGray(image.data(), totalPixels)
+                         : totalPixels;
+    }
+
+    MPI_Bcast(&maxUsefulK, 1, MPI_INT, 0, MPI_COMM_WORLD);
+
+    int usedK = k;
+    KMeansResult finalRun;
+    std::vector<double> centroids;
+    SelectionResult selection;
+    std::vector<KMeansResult> candidates;
+
+    if (autoK)
+    {
+        KSelector selector(KSelectionConfig{});
+        selection = selector.select(
+            [&](int candidateK)
+            {
+                KMeansResult result = runMpiKMeans(
+                    image,
+                    localPixels,
+                    totalPixels,
+                    localPixelsCount,
+                    channels,
+                    candidateK,
+                    rank);
+                candidates.push_back(result);
+                return result;
+            },
+            maxUsefulK);
+
+        usedK = selection.selectedK;
+        centroids = selection.centers;
+        finalRun = candidates[usedK - 1];
+    }
+    else
+    {
+        finalRun = runMpiKMeans(
+            image,
             localPixels,
+            totalPixels,
             localPixelsCount,
             channels,
-            centroids,
             k,
-            localSums,
-            localCounts);
-
-        MPI_Allreduce(
-            localSums.data(),
-            globalSums.data(),
-            k * channels,
-            MPI_LONG_LONG_INT,
-            MPI_SUM,
-            MPI_COMM_WORLD);
-
-        MPI_Allreduce(
-            localCounts.data(),
-            globalCounts.data(),
-            k,
-            MPI_LONG_LONG_INT,
-            MPI_SUM,
-            MPI_COMM_WORLD);
-
-        double largestMovement = updateCentroids(
-            globalSums,
-            globalCounts,
-            k,
-            channels,
-            centroids);
-
-        iterations = iteration + 1;
-
-        if (largestMovement <= toleranceSquared)
-        {
-            converged = true;
-            break;
-        }
+            rank);
+        centroids = finalRun.centers;
     }
 
     std::vector<unsigned char> localOutput;
@@ -242,7 +332,7 @@ int main(int argc, char* argv[])
         localPixelsCount,
         channels,
         centroids,
-        k,
+        usedK,
         localOutput);
 
     std::vector<unsigned char> output;
@@ -292,14 +382,21 @@ int main(int argc, char* argv[])
         std::cout << "Image dimensions: "
                   << width << " x " << height << "\n";
         std::cout << "Channels: " << channels << "\n";
-        std::cout << "K: " << k << "\n";
+        std::cout << "K mode: " << (autoK ? "auto" : "fixed") << "\n";
+        std::cout << "K used: " << usedK << "\n";
+        if (autoK)
+        {
+            std::cout << "K-selection reason: "
+                      << toString(selection.reason) << "\n";
+        }
         std::cout << "MPI processes: " << processCount << "\n";
-        std::cout << "Completed iterations: " << iterations << "\n";
+        std::cout << "Completed iterations: "
+                  << finalRun.iterations << "\n";
         std::cout << "Converged: "
-                  << (converged ? "yes" : "no") << "\n";
+                  << (finalRun.converged ? "yes" : "no") << "\n";
         std::cout << "Final centroids:\n";
 
-        for (int cluster = 0; cluster < k; ++cluster)
+        for (int cluster = 0; cluster < usedK; ++cluster)
         {
             std::cout << "  " << cluster << ":";
 

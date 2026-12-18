@@ -1,6 +1,6 @@
 # HPC Project #5 — MPI K-Means Image Segmentation
 
-This repository follows the original project layout. The MPI version is implemented first; the OpenMP and sequential folders are left unchanged.
+This repository follows the original project layout. The sequential, OpenMP, and MPI backends all use the shared K-Means code in `common/`.
 
 ## Layout
 
@@ -29,27 +29,42 @@ The project links with `msmpi.lib`.
 
 ## MPI implementation
 
-The reusable K-Means functions are in `common/kmeans_utils.cpp` and declared in `common/kmeans_utils.h`:
+The shared K-Means code is in `common/kmeans_utils.cpp` and declared in `common/kmeans_utils.h`:
 
+- `runKMeans()` is the shared sequential K-Means loop.
+- `initCentroids()` chooses the deterministic starting centroids.
+- `closestCentroid()` calculates the squared Euclidean distance.
 - `assignPixels()` assigns local pixels and calculates local sums and counts.
 - `updateCentroids()` calculates new centroids and returns the largest squared movement.
 - `createSegmentedPixels()` replaces pixels with their final centroid values.
 
-`mpi/main.cpp` calls these functions. It supports RGB and grayscale images, fixed user-supplied `K`, dynamic image dimensions, dynamic process counts, uneven pixel distribution, empty clusters, and a maximum of 100 iterations.
+`sequential/wrapper.cpp` now only includes the common header; the implementation is in `common/`.
+`openmp/wrapper.cpp` uses the same common initialization, distance, centroid-update, and segmentation functions while parallelizing its local work.
+`mpi/main.cpp` uses the same common pixel assignment, centroid initialization, centroid update, and segmentation functions around its MPI scatter, reductions, and gather.
 
 ## Command line
 
-RGB:
+MPI uses automatic K-selection when K is omitted:
 
 ```cmd
-mpiexec -n 4 Debug\HPC_K-Means.exe images\input\input.jpg images\output\output.png 5 rgb
+mpiexec -n 4 Debug\HPC_K-Means.exe images\input\input.jpg images\output\output.png rgb
 ```
 
 Grayscale:
 
 ```cmd
-mpiexec -n 4 Debug\HPC_K-Means.exe images\input\input.jpg images\output\output.png 5 grayscale
+mpiexec -n 4 Debug\HPC_K-Means.exe images\input\input.jpg images\output\output.png grayscale
 ```
+
+Fixed K is still available by providing an integer:
+
+```cmd
+mpiexec -n 4 Debug\HPC_K-Means.exe images\input\input.jpg images\output\output.png 5 rgb
+```
+
+Every MPI process runs the same candidate K values. The local cluster sums,
+counts, and WCSS are combined with `MPI_Allreduce`, so every process selects
+the same K and final centroids.
 
 The input image is loaded with STB Image and the result is saved as PNG with STB Image Write.
 
@@ -70,10 +85,12 @@ g++ -O2 -fopenmp -std=c++17 -I common -I third_party openmp/main.cpp openmp/wrap
 ### Command line
 
 ```text
+HPC_KMeans_OpenMP.exe <input> <output> <rgb|grayscale> <threads>
 HPC_KMeans_OpenMP.exe <input> <output> <K|auto> <rgb|grayscale> <threads>
 ```
 
-- `K`: a positive integer, or `auto` to pick K with the elbow method (`KSelector`, K = 1..10).
+- Omitting `K` enables automatic selection with the elbow method.
+- `K`: an optional positive integer, or `auto` to select K explicitly.
 - `threads`: OpenMP thread count, at least 1.
 
 Examples:

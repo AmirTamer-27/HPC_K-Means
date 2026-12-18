@@ -6,6 +6,77 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "HPC_K-Means", "HPC_K-Means.
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "HPC_KMeans_OpenMP", "HPC_KMeans_OpenMP.vcxproj", "{E78BCDD6-0312-4BF6-913E-14ABB0A5E346}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "HPC_KMeans_Sequential", "HPC_KMeans_Sequential.vcxproj", "{F89C0D1E-2F34-4567-8901-ABCDEF000013}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Repository Structure", "Repository Structure", "{A8B9C0D1-E2F3-4567-8901-ABCDEF000001}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "common", "common", "{A8B9C0D1-E2F3-4567-8901-ABCDEF000002}"
+ProjectSection(SolutionItems) = preProject
+	common\config.h = common\config.h
+	common\image_utils.cpp = common\image_utils.cpp
+	common\image_utils.h = common\image_utils.h
+	common\k_selection.cpp = common\k_selection.cpp
+	common\k_selection.h = common\k_selection.h
+	common\kmeans_utils.cpp = common\kmeans_utils.cpp
+	common\kmeans_utils.h = common\kmeans_utils.h
+EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "mpi", "mpi", "{A8B9C0D1-E2F3-4567-8901-ABCDEF000003}"
+ProjectSection(SolutionItems) = preProject
+	mpi\main.cpp = mpi\main.cpp
+EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "openmp", "openmp", "{A8B9C0D1-E2F3-4567-8901-ABCDEF000004}"
+ProjectSection(SolutionItems) = preProject
+	openmp\kmeans_openmp.h = openmp\kmeans_openmp.h
+	openmp\main.cpp = openmp\main.cpp
+	openmp\wrapper.cpp = openmp\wrapper.cpp
+EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "sequential", "sequential", "{A8B9C0D1-E2F3-4567-8901-ABCDEF000005}"
+ProjectSection(SolutionItems) = preProject
+	sequential\main.cpp = sequential\main.cpp
+	sequential\wrapper.cpp = sequential\wrapper.cpp
+EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "third_party", "third_party", "{A8B9C0D1-E2F3-4567-8901-ABCDEF000006}"
+ProjectSection(SolutionItems) = preProject
+	third_party\stb_image.h = third_party\stb_image.h
+	third_party\stb_image_write.h = third_party\stb_image_write.h
+EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "images", "images", "{A8B9C0D1-E2F3-4567-8901-ABCDEF000007}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "input", "images\input", "{A8B9C0D1-E2F3-4567-8901-ABCDEF000008}"
+ProjectSection(SolutionItems) = preProject
+	images\input\bsds500_175083.jpg = images\input\bsds500_175083.jpg
+	images\input\contrast_stripes.png = images\input\contrast_stripes.png
+	images\input\mpi_test_input.png = images\input\mpi_test_input.png
+EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "output", "images\output", "{A8B9C0D1-E2F3-4567-8901-ABCDEF000009}"
+ProjectSection(SolutionItems) = preProject
+	images\output\bsds500_175083_k5.png = images\output\bsds500_175083_k5.png
+	images\output\contrast_stripes_k8.png = images\output\contrast_stripes_k8.png
+	images\output\mpi_test_output.png = images\output\mpi_test_output.png
+EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "benchmarks", "benchmarks", "{A8B9C0D1-E2F3-4567-8901-ABCDEF000010}"
+ProjectSection(SolutionItems) = preProject
+	benchmarks\results.csv = benchmarks\results.csv
+EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{A8B9C0D1-E2F3-4567-8901-ABCDEF000011}"
+ProjectSection(SolutionItems) = preProject
+	tests\test_k_selection.cpp = tests\test_k_selection.cpp
+	tests\test_openmp_equivalence.cpp = tests\test_openmp_equivalence.cpp
+EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "report", "report", "{A8B9C0D1-E2F3-4567-8901-ABCDEF000012}"
+ProjectSection(SolutionItems) = preProject
+	report\.gitkeep = report\.gitkeep
+EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -20,8 +91,25 @@ Global
 		{E78BCDD6-0312-4BF6-913E-14ABB0A5E346}.Debug|x64.Build.0 = Debug|x64
 		{E78BCDD6-0312-4BF6-913E-14ABB0A5E346}.Release|x64.ActiveCfg = Release|x64
 		{E78BCDD6-0312-4BF6-913E-14ABB0A5E346}.Release|x64.Build.0 = Release|x64
+		{F89C0D1E-2F34-4567-8901-ABCDEF000013}.Debug|x64.ActiveCfg = Debug|x64
+		{F89C0D1E-2F34-4567-8901-ABCDEF000013}.Debug|x64.Build.0 = Debug|x64
+		{F89C0D1E-2F34-4567-8901-ABCDEF000013}.Release|x64.ActiveCfg = Release|x64
+		{F89C0D1E-2F34-4567-8901-ABCDEF000013}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{A8B9C0D1-E2F3-4567-8901-ABCDEF000002} = {A8B9C0D1-E2F3-4567-8901-ABCDEF000001}
+		{A8B9C0D1-E2F3-4567-8901-ABCDEF000003} = {A8B9C0D1-E2F3-4567-8901-ABCDEF000001}
+		{A8B9C0D1-E2F3-4567-8901-ABCDEF000004} = {A8B9C0D1-E2F3-4567-8901-ABCDEF000001}
+		{A8B9C0D1-E2F3-4567-8901-ABCDEF000005} = {A8B9C0D1-E2F3-4567-8901-ABCDEF000001}
+		{A8B9C0D1-E2F3-4567-8901-ABCDEF000006} = {A8B9C0D1-E2F3-4567-8901-ABCDEF000001}
+		{A8B9C0D1-E2F3-4567-8901-ABCDEF000007} = {A8B9C0D1-E2F3-4567-8901-ABCDEF000001}
+		{A8B9C0D1-E2F3-4567-8901-ABCDEF000008} = {A8B9C0D1-E2F3-4567-8901-ABCDEF000007}
+		{A8B9C0D1-E2F3-4567-8901-ABCDEF000009} = {A8B9C0D1-E2F3-4567-8901-ABCDEF000007}
+		{A8B9C0D1-E2F3-4567-8901-ABCDEF000010} = {A8B9C0D1-E2F3-4567-8901-ABCDEF000001}
+		{A8B9C0D1-E2F3-4567-8901-ABCDEF000011} = {A8B9C0D1-E2F3-4567-8901-ABCDEF000001}
+		{A8B9C0D1-E2F3-4567-8901-ABCDEF000012} = {A8B9C0D1-E2F3-4567-8901-ABCDEF000001}
 	EndGlobalSection
 EndGlobal

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="common"><UniqueIdentifier>{D25B54A2-8BD7-44B0-ABAA-000000000001}</UniqueIdentifier></Filter>
+    <Filter Include="mpi"><UniqueIdentifier>{D25B54A2-8BD7-44B0-ABAA-000000000002}</UniqueIdentifier></Filter>
+    <Filter Include="openmp"><UniqueIdentifier>{D25B54A2-8BD7-44B0-ABAA-000000000003}</UniqueIdentifier></Filter>
+    <Filter Include="sequential"><UniqueIdentifier>{D25B54A2-8BD7-44B0-ABAA-000000000004}</UniqueIdentifier></Filter>
+    <Filter Include="third_party"><UniqueIdentifier>{D25B54A2-8BD7-44B0-ABAA-000000000005}</UniqueIdentifier></Filter>
+    <Filter Include="images"><UniqueIdentifier>{D25B54A2-8BD7-44B0-ABAA-000000000006}</UniqueIdentifier></Filter>
+    <Filter Include="images\input"><UniqueIdentifier>{D25B54A2-8BD7-44B0-ABAA-000000000007}</UniqueIdentifier><Parent>images</Parent></Filter>
+    <Filter Include="images\output"><UniqueIdentifier>{D25B54A2-8BD7-44B0-ABAA-000000000008}</UniqueIdentifier><Parent>images</Parent></Filter>
+    <Filter Include="benchmarks"><UniqueIdentifier>{D25B54A2-8BD7-44B0-ABAA-000000000009}</UniqueIdentifier></Filter>
+    <Filter Include="tests"><UniqueIdentifier>{D25B54A2-8BD7-44B0-ABAA-000000000010}</UniqueIdentifier></Filter>
+    <Filter Include="report"><UniqueIdentifier>{D25B54A2-8BD7-44B0-ABAA-000000000011}</UniqueIdentifier></Filter>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClCompile Include="common\k_selection.cpp"><Filter>common</Filter></ClCompile>
+    <ClCompile Include="common\kmeans_utils.cpp"><Filter>common</Filter></ClCompile>
+    <ClCompile Include="mpi\main.cpp"><Filter>mpi</Filter></ClCompile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ClInclude Include="common\config.h"><Filter>common</Filter></ClInclude>
+    <ClInclude Include="common\k_selection.h"><Filter>common</Filter></ClInclude>
+    <ClInclude Include="common\kmeans_utils.h"><Filter>common</Filter></ClInclude>
+    <ClInclude Include="third_party\stb_image.h"><Filter>third_party</Filter></ClInclude>
+    <ClInclude Include="third_party\stb_image_write.h"><Filter>third_party</Filter></ClInclude>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" />
+    <None Include="benchmarks\results.csv"><Filter>benchmarks</Filter></None>
+    <None Include="common\image_utils.cpp"><Filter>common</Filter></None>
+    <None Include="common\image_utils.h"><Filter>common</Filter></None>
+    <None Include="openmp\kmeans_openmp.h"><Filter>openmp</Filter></None>
+    <None Include="openmp\main.cpp"><Filter>openmp</Filter></None>
+    <None Include="openmp\wrapper.cpp"><Filter>openmp</Filter></None>
+    <None Include="sequential\main.cpp"><Filter>sequential</Filter></None>
+    <None Include="sequential\wrapper.cpp"><Filter>sequential</Filter></None>
+    <None Include="tests\test_k_selection.cpp"><Filter>tests</Filter></None>
+    <None Include="tests\test_openmp_equivalence.cpp"><Filter>tests</Filter></None>
+    <None Include="images\input\bsds500_175083.jpg"><Filter>images\input</Filter></None>
+    <None Include="images\input\contrast_stripes.png"><Filter>images\input</Filter></None>
+    <None Include="images\input\mpi_test_input.png"><Filter>images\input</Filter></None>
+    <None Include="images\output\bsds500_175083_k5.png"><Filter>images\output</Filter></None>
+    <None Include="images\output\contrast_stripes_k8.png"><Filter>images\output</Filter></None>
+    <None Include="images\output\mpi_test_output.png"><Filter>images\output</Filter></None>
+    <None Include="report\.gitkeep"><Filter>report</Filter></None>
+  </ItemGroup>
+</Project>

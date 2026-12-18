@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="common"><UniqueIdentifier>{A5D5E6F7-8B9C-4D0E-A1B2-000000000001}</UniqueIdentifier></Filter>
+    <Filter Include="openmp"><UniqueIdentifier>{A5D5E6F7-8B9C-4D0E-A1B2-000000000002}</UniqueIdentifier></Filter>
+    <Filter Include="third_party"><UniqueIdentifier>{A5D5E6F7-8B9C-4D0E-A1B2-000000000003}</UniqueIdentifier></Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="openmp\main.cpp"><Filter>openmp</Filter></ClCompile>
+    <ClCompile Include="openmp\wrapper.cpp"><Filter>openmp</Filter></ClCompile>
+    <ClCompile Include="common\kmeans_utils.cpp"><Filter>common</Filter></ClCompile>
+    <ClCompile Include="common\k_selection.cpp"><Filter>common</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="openmp\kmeans_openmp.h"><Filter>openmp</Filter></ClInclude>
+    <ClInclude Include="common\config.h"><Filter>common</Filter></ClInclude>
+    <ClInclude Include="common\k_selection.h"><Filter>common</Filter></ClInclude>
+    <ClInclude Include="common\kmeans_utils.h"><Filter>common</Filter></ClInclude>
+    <ClInclude Include="third_party\stb_image.h"><Filter>third_party</Filter></ClInclude>
+    <ClInclude Include="third_party\stb_image_write.h"><Filter>third_party</Filter></ClInclude>
+  </ItemGroup>
+</Project>

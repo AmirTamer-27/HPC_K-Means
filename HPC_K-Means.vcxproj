@@ -86,13 +86,38 @@
   </ItemDefinitionGroup>
 
   <ItemGroup>
+    <ClCompile Include="common\k_selection.cpp" />
     <ClCompile Include="common\kmeans_utils.cpp" />
     <ClCompile Include="mpi\main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="common\config.h" />
+    <ClInclude Include="common\k_selection.h" />
     <ClInclude Include="common\kmeans_utils.h" />
     <ClInclude Include="third_party\stb_image.h" />
     <ClInclude Include="third_party\stb_image_write.h" />
+  </ItemGroup>
+
+  <!-- Show the rest of the repository in Solution Explorer without compiling it into MPI. -->
+  <ItemGroup>
+    <None Include="README.md" />
+    <None Include="benchmarks\results.csv" />
+    <None Include="common\image_utils.cpp" />
+    <None Include="common\image_utils.h" />
+    <None Include="openmp\kmeans_openmp.h" />
+    <None Include="openmp\main.cpp" />
+    <None Include="openmp\wrapper.cpp" />
+    <None Include="sequential\main.cpp" />
+    <None Include="sequential\wrapper.cpp" />
+    <None Include="tests\test_k_selection.cpp" />
+    <None Include="tests\test_openmp_equivalence.cpp" />
+    <None Include="images\input\bsds500_175083.jpg" />
+    <None Include="images\input\contrast_stripes.png" />
+    <None Include="images\input\mpi_test_input.png" />
+    <None Include="images\output\bsds500_175083_k5.png" />
+    <None Include="images\output\contrast_stripes_k8.png" />
+    <None Include="images\output\mpi_test_output.png" />
+    <None Include="report\.gitkeep" />
   </ItemGroup>
 
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

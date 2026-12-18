@@ -1,4 +1,4 @@
-// OpenMP K-Means image segmentation.
+    // OpenMP K-Means image segmentation.
 // g++ build: g++ -O2 -fopenmp -std=c++17 -I common -I third_party openmp/main.cpp openmp/wrapper.cpp common/kmeans_utils.cpp common/k_selection.cpp -o HPC_KMeans_OpenMP.exe
 //
 // Usage: HPC_KMeans_OpenMP.exe <input> <output> <K|auto> <rgb|grayscale> <threads>
