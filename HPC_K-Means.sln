@@ -68,7 +68,6 @@ EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{A8B9C0D1-E2F3-4567-8901-ABCDEF000011}"
 ProjectSection(SolutionItems) = preProject
-	tests\test_k_selection.cpp = tests\test_k_selection.cpp
 	tests\test_openmp_equivalence.cpp = tests\test_openmp_equivalence.cpp
 EndProjectSection
 EndProject

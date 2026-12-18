@@ -109,7 +109,6 @@
     <None Include="openmp\wrapper.cpp" />
     <None Include="sequential\main.cpp" />
     <None Include="sequential\wrapper.cpp" />
-    <None Include="tests\test_k_selection.cpp" />
     <None Include="tests\test_openmp_equivalence.cpp" />
     <None Include="images\input\bsds500_175083.jpg" />
     <None Include="images\input\contrast_stripes.png" />

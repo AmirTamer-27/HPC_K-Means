@@ -1,4 +1,4 @@
-# HPC Project #5 — MPI K-Means Image Segmentation
+# HPC Project #5 — Parallel K-Means Image Segmentation
 
 This repository follows the original project layout. The sequential, OpenMP, and MPI backends all use the shared K-Means code in `common/`.
 
@@ -7,18 +7,19 @@ This repository follows the original project layout. The sequential, OpenMP, and
 - `common/`: reusable K-Means functions.
 - `mpi/main.cpp`: MPI initialization, image I/O, distribution, reductions, gathering, and timing.
 - `openmp/`: OpenMP version (`main.cpp` CLI, `wrapper.cpp` parallel K-Means). See [OpenMP implementation](#openmp-implementation).
-- `sequential/main.cpp`: reserved for the sequential version.
+- `sequential/main.cpp`: sequential version, the baseline for comparisons.
 - `third_party/`: STB Image headers.
 - `images/input/`: input images.
 - `images/output/`: generated PNG files.
-- `benchmarks/`: benchmark results.
+- `benchmarks/`: benchmark results (`results.csv`).
+- `tests/`: OpenMP/sequential equivalence test.
 - `report/`: report files and screenshots.
 
 ## Visual Studio
 
-Open `HPC_K-Means.sln` in Visual Studio 2022. The solution contains the MPI project and shows the shared code, MPI code, and STB headers in Solution Explorer.
+Open `HPC_K-Means.sln` in Visual Studio 2022. The solution contains three projects: `HPC_K-Means` (MPI), `HPC_KMeans_OpenMP` and `HPC_KMeans_Sequential`.
 
-The project is configured for `Debug | x64` and `Release | x64` and Microsoft MPI. It expects the usual MS-MPI SDK paths:
+The MPI project is configured for `Debug | x64` and `Release | x64` and Microsoft MPI. It expects the usual MS-MPI SDK paths:
 
 ```text
 C:\Program Files (x86)\Microsoft SDKs\MPI\Include
@@ -26,6 +27,17 @@ C:\Program Files (x86)\Microsoft SDKs\MPI\Lib\x64
 ```
 
 The project links with `msmpi.lib`.
+
+## Sequential implementation
+
+Build the `HPC_KMeans_Sequential` project. No MPI or OpenMP is needed.
+
+```text
+HPC_KMeans_Sequential.exe <input> <output> <rgb|grayscale>
+HPC_KMeans_Sequential.exe <input> <output> <K|auto> <rgb|grayscale>
+```
+
+Omitting `K`, or passing `auto`, selects K with the elbow method.
 
 ## MPI implementation
 
@@ -85,12 +97,10 @@ g++ -O2 -fopenmp -std=c++17 -I common -I third_party openmp/main.cpp openmp/wrap
 ### Command line
 
 ```text
-HPC_KMeans_OpenMP.exe <input> <output> <rgb|grayscale> <threads>
 HPC_KMeans_OpenMP.exe <input> <output> <K|auto> <rgb|grayscale> <threads>
 ```
 
-- Omitting `K` enables automatic selection with the elbow method.
-- `K`: an optional positive integer, or `auto` to select K explicitly.
+- `K`: a positive integer, or `auto` to pick K with the elbow method (K = 1..10). It cannot be omitted.
 - `threads`: OpenMP thread count, at least 1.
 
 Examples:

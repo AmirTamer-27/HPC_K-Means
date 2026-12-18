@@ -38,7 +38,6 @@
     <None Include="openmp\wrapper.cpp"><Filter>openmp</Filter></None>
     <None Include="sequential\main.cpp"><Filter>sequential</Filter></None>
     <None Include="sequential\wrapper.cpp"><Filter>sequential</Filter></None>
-    <None Include="tests\test_k_selection.cpp"><Filter>tests</Filter></None>
     <None Include="tests\test_openmp_equivalence.cpp"><Filter>tests</Filter></None>
     <None Include="images\input\bsds500_175083.jpg"><Filter>images\input</Filter></None>
     <None Include="images\input\contrast_stripes.png"><Filter>images\input</Filter></None>
