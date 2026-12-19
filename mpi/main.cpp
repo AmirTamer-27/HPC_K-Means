@@ -1,3 +1,4 @@
+
 #include <mpi.h>
 
 #include <climits>
@@ -31,7 +32,7 @@ KMeansResult runMpiKMeans(
         initCentroids(image, totalPixels, channels, k, centroids);
     }
 
-    // Every process starts this candidate with the same centroids.
+    // Rank 0 picks the starting centers, then shares them with everyone.
     MPI_Bcast(centroids.data(), k * channels, MPI_DOUBLE, 0, MPI_COMM_WORLD);
 
     std::vector<long long> localSums(k * channels);
@@ -46,6 +47,7 @@ KMeansResult runMpiKMeans(
 
     for (int iteration = 0; iteration < maxIterations; ++iteration)
     {
+        // Each rank only works on its own pixels.
         assignPixels(
             localPixels,
             localPixelsCount,
@@ -55,7 +57,7 @@ KMeansResult runMpiKMeans(
             localSums,
             localCounts);
 
-        // Combine the local sums and counts for this candidate K.
+        // Add up the partial sums and counts from all ranks.
         MPI_Allreduce(
             localSums.data(),
             globalSums.data(),
@@ -72,6 +74,7 @@ KMeansResult runMpiKMeans(
             MPI_SUM,
             MPI_COMM_WORLD);
 
+        // Everyone now has the same totals, so the updated centers will match.
         double largestMovement = updateCentroids(
             globalSums,
             globalCounts,
@@ -88,6 +91,7 @@ KMeansResult runMpiKMeans(
         }
     }
 
+    // Each process computes its part of WCSS before we add them together.
     double localWcss =
         wcssRange(localPixels, centroids, k, channels, 0, localPixelsCount);
     double globalWcss = 0.0;
@@ -242,14 +246,15 @@ int main(int argc, char* argv[])
     std::vector<int> valueCounts(processCount);
     std::vector<int> valueDisplacements(processCount);
 
-    int base = totalPixels / processCount;
-    int extra = totalPixels % processCount;
+    int pixelsPerProcess = totalPixels / processCount;
+    int remainingPixels = totalPixels % processCount;
     int pixelOffset = 0;
 
     for (int process = 0; process < processCount; ++process)
     {
+        // Give any leftover pixels to the first few ranks.
         pixelCounts[process] =
-            base + (process < extra ? 1 : 0);
+            pixelsPerProcess + (process < remainingPixels ? 1 : 0);
         pixelDisplacements[process] = pixelOffset;
         valueCounts[process] = pixelCounts[process] * channels;
         valueDisplacements[process] = pixelOffset * channels;
@@ -263,6 +268,7 @@ int main(int argc, char* argv[])
     MPI_Barrier(MPI_COMM_WORLD);
     double startTime = MPI_Wtime();
 
+    // Split the image into chunks; each rank gets just its own chunk.
     MPI_Scatterv(
         rank == 0 ? image.data() : nullptr,
         valueCounts.data(),
@@ -326,6 +332,7 @@ int main(int argc, char* argv[])
         centroids = finalRun.centers;
     }
 
+    // Recolor the local pixels using the final cluster centers.
     std::vector<unsigned char> localOutput;
     createSegmentedPixels(
         localPixels,
@@ -341,6 +348,7 @@ int main(int argc, char* argv[])
         output.resize(totalPixels * channels);
     }
 
+    // Put all the chunks back together in their original order.
     MPI_Gatherv(
         localOutput.data(),
         localValuesCount,
@@ -352,6 +360,7 @@ int main(int argc, char* argv[])
         0,
         MPI_COMM_WORLD);
 
+    // The slowest rank determines how long the parallel run took.
     double localTime = MPI_Wtime() - startTime;
     double totalTime = 0.0;
     MPI_Reduce(
